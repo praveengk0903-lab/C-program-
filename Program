@@ -1,0 +1,167 @@
+#include <stdio.h>
+#include <string.h>
+
+#define MAX_PARTIES 5
+#define MAX_CANDIDATES 5
+#define MAX_VOTERS 100  // Maximum number of voters
+
+// Structure to store party information
+typedef struct {
+    char party_name[50];
+    int total_votes;
+} Party;
+
+// Structure to store candidate information
+typedef struct {
+    char candidate_name[50];
+    char party_name[50];
+    int votes;
+} Candidate;
+
+// Structure to store voter information
+typedef struct {
+    char voter_id[20];
+    int voted;  // 0 = Not voted, 1 = Voted
+} Voter;
+
+// Arrays to hold party, candidate, and voter information
+Party parties[MAX_PARTIES];
+Candidate candidates[MAX_CANDIDATES];
+Voter voters[MAX_VOTERS];
+
+// Function to initialize data (parties, candidates, and voters)
+void initialize_data() {
+    // Initialize political parties
+    strcpy(parties[0].party_name, "AIADMK");
+    parties[0].total_votes = 0;
+
+    strcpy(parties[1].party_name, "DMK");
+    parties[1].total_votes = 0;
+
+    strcpy(parties[2].party_name, "BJP");
+    parties[2].total_votes = 0;
+
+    strcpy(parties[3].party_name, "INC");
+    parties[3].total_votes = 0;
+
+    strcpy(parties[4].party_name, "MNM");
+    parties[4].total_votes = 0;
+
+    // Initialize candidates
+    strcpy(candidates[0].candidate_name, "O. Panneerselvam");
+    strcpy(candidates[0].party_name, "AIADMK");
+    candidates[0].votes = 0;
+
+    strcpy(candidates[1].candidate_name, "M. K. Stalin");
+    strcpy(candidates[1].party_name, "DMK");
+    candidates[1].votes = 0;
+
+    strcpy(candidates[2].candidate_name, "K. Annamalai");
+    strcpy(candidates[2].party_name, "BJP");
+    candidates[2].votes = 0;
+
+    strcpy(candidates[3].candidate_name, "S. Thirunavukkarasar");
+    strcpy(candidates[3].party_name, "INC");
+    candidates[3].votes = 0;
+
+    strcpy(candidates[4].candidate_name, "Kamala Hassan");
+    strcpy(candidates[4].party_name, "MNM");
+    candidates[4].votes = 0;
+
+    // Initialize voters (assume 3 voters for example)
+    strcpy(voters[0].voter_id, "VOTER001");
+    voters[0].voted = 0;
+
+    strcpy(voters[1].voter_id, "VOTER002");
+    voters[1].voted = 0;
+
+    strcpy(voters[2].voter_id, "VOTER003");
+    voters[2].voted = 0;
+}
+
+// Function to cast a vote
+void cast_vote() {
+    char voter_id[20];
+    int choice;
+
+    // Ask for Voter ID
+    printf("\nEnter your Voter ID: ");
+    scanf("%s", voter_id);
+
+    // Check if the voter exists
+    int voter_found = -1;
+    for (int i = 0; i < MAX_VOTERS; i++) {
+        if (strcmp(voters[i].voter_id, voter_id) == 0) {
+            voter_found = i;
+            break;
+        }
+    }
+
+    if (voter_found == -1) {
+        printf("Voter ID not found! Please check the Voter ID and try again.\n");
+        return;
+    }
+
+    // Check if the voter has already voted
+    if (voters[voter_found].voted == 1) {
+        printf("You have already voted!\n");
+        return;
+    }
+
+    // Display candidates and allow voting
+    printf("\nSelect a candidate to vote for:\n");
+    for (int i = 0; i < MAX_CANDIDATES; i++) {
+        printf("%d. %s - Party: %s\n", i + 1, candidates[i].candidate_name, candidates[i].party_name);
+    }
+    
+    printf("Enter your choice (1-%d): ", MAX_CANDIDATES);
+    scanf("%d", &choice);
+    
+    if (choice >= 1 && choice <= MAX_CANDIDATES) {
+        candidates[choice - 1].votes++;
+        voters[voter_found].voted = 1;  // Mark the voter as voted
+        printf("You have successfully voted for %s from the %s party.\n", candidates[choice - 1].candidate_name, candidates[choice - 1].party_name);
+    } else {
+        printf("Invalid choice!\n");
+    }
+}
+
+// Function to display voting results
+void display_results() {
+    printf("\nVoting Results:\n");
+    for (int i = 0; i < MAX_CANDIDATES; i++) {
+        printf("%s (%s): %d votes\n", candidates[i].candidate_name, candidates[i].party_name, candidates[i].votes);
+    }
+}
+
+// Main function
+int main() {
+    int choice;
+    
+    // Initialize data
+    initialize_data();
+
+    // Main loop to interact with the system
+    while (1) {
+        printf("\n----- Online Voting System -----\n");
+        printf("1. Cast your vote\n");
+        printf("2. Display voting results\n");
+        printf("3. Exit\n");
+        printf("Enter your choice: ");
+        scanf("%d", &choice);
+        
+        switch (choice) {
+            case 1:
+                cast_vote();
+                break;
+            case 2:
+                display_results();
+                break;
+            case 3:
+                printf("Thank you for participating in the voting process!\n");
+                return 0;
+            default:
+                printf("Invalid choice! Please try again.\n");
+        }
+    }
+}
